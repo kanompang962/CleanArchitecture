@@ -1,7 +1,11 @@
 
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using CleanArchitecture.Application.DTOs;
+using CleanArchitecture.Application.DTOs.Roles;
 using CleanArchitecture.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace CleanArchitecture.Infrastructure.Repositories
 {
@@ -14,16 +18,21 @@ namespace CleanArchitecture.Infrastructure.Repositories
             _roleManager = roleManager;
         }
 
-        public Task<IList<RoleDto>> GetRolesAsync()
+        public async Task<IList<IdentityRole>> GetRolesAsync()
         {
-            var roles = _roleManager.Roles.ToList();
-            var roleDtos = roles.Select(r => new RoleDto
-            {
-                Name = r.Name!,
-                NormalizedName = r.NormalizedName!
-            }).ToList();
+            return await _roleManager.Roles.ToListAsync();
+        }
 
-            return Task.FromResult((IList<RoleDto>)roleDtos);
+        public async Task<bool> CreateRoleAsync(IdentityRole role)
+        {
+            var result = await _roleManager.CreateAsync(role);
+            return result.Succeeded;
+        }
+
+        public async Task<IdentityRole?> GetRoleByNameAsync(string name)
+        {
+            var normalized = name.ToUpper();
+            return await _roleManager.Roles.Where(r => r.NormalizedName == normalized).FirstOrDefaultAsync();
         }
     }
 }

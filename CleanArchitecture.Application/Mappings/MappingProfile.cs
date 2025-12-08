@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using CleanArchitecture.Application.DTOs;
+using CleanArchitecture.Application.DTOs.Roles;
 using Microsoft.AspNetCore.Identity;
 
 namespace CleanArchitecture.Application.Mappings
@@ -12,8 +13,16 @@ namespace CleanArchitecture.Application.Mappings
     {
         public MappingProfile()
         {
-            // Entity <-> DTO
-            CreateMap<IdentityRole, RoleDto>().ReverseMap();
-        }
+            // CreateMap<IdentityRole, RoleDto>().ReverseMap();
+            
+            // IdentityRole --> RoleDto (Entity -> DTO)
+            CreateMap<IdentityRole, RoleDto>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name ?? string.Empty))
+                .ForMember(dest => dest.NormalizedName, opt => opt.MapFrom(src => src.NormalizedName ?? string.Empty));
+
+            // RoleCreateDto --> IdentityRole (DTO -> Entity)
+            CreateMap<RoleCreateDto, IdentityRole>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name));
+            }
     }
 }

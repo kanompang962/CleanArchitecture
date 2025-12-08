@@ -1,5 +1,6 @@
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Application.Mappings;
+using CleanArchitecture.Application.Services;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Infrastructure.Data;
 using CleanArchitecture.Infrastructure.Repositories;
@@ -33,12 +34,6 @@ builder.Services.AddCors(options =>
 // ดึง connection string (จะโหลดจาก appsettings.Development.json อัตโนมัติ)
 var connString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Debug: แสดงค่าที่ได้
-Console.WriteLine("=== CONNECTION STRING DEBUG ===");
-Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
-Console.WriteLine($"Connection String: {connString}");
-Console.WriteLine("================================");
-
 if (string.IsNullOrEmpty(connString))
 {
     throw new InvalidOperationException("Connection string 'DefaultConnection' not found!");
@@ -59,6 +54,7 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
 .AddEntityFrameworkStores<AppDbContext>();
 
 // DI: Infrastructure Repositories
+builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 // AutoMapper
