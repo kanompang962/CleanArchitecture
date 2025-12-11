@@ -25,7 +25,7 @@ namespace CleanArchitecture.Application.Services
         public async Task<Result<RoleDto?>> CreateRoleAsync(RoleCreateDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return Result<RoleDto?>.Fail("Role name cannot be empty");
+                return Result<RoleDto?>.Fail("Role Name is required");
              
             var role = _mapper.Map<IdentityRole>(dto); // ใช้ ReverseMap
             var result = await _roleRepository.CreateRoleAsync(role);
@@ -36,11 +36,33 @@ namespace CleanArchitecture.Application.Services
             return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
         }
 
-        public async Task<Result<RoleDto?>> GetRoleByNameAsync(string name)
+        // public Task<Result<RoleDto?>> DeleteRoleByIdAsync(string roleId)
+        // {
+        //     throw new NotImplementedException();
+        // }
+
+        public async Task<Result<RoleDto?>> GetRoleByIdAsync(string roleId)
         {
-            var role = await _roleRepository.GetRoleByNameAsync(name);
+            if (string.IsNullOrWhiteSpace(roleId)) 
+                return Result<RoleDto?>.Fail("Role ID is required");
+
+            var role = await _roleRepository.GetRoleByIdAsync(roleId);
+
             if (role == null)
                 return Result<RoleDto?>.Fail("Role not found");
+
+            return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
+        }
+
+        public async Task<Result<RoleDto?>> GetRoleByNameAsync(string roleName)
+        {
+            if (string.IsNullOrWhiteSpace(roleName)) 
+                return Result<RoleDto?>.Fail("Role Name is required");
+
+            var role = await _roleRepository.GetRoleByNameAsync(roleName);
+            if (role == null)
+                return Result<RoleDto?>.Fail("Role not found");
+
             return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
         }
 
@@ -48,6 +70,23 @@ namespace CleanArchitecture.Application.Services
         {
             var roles =  await _roleRepository.GetRolesAsync();
             return _mapper.Map<IList<RoleDto>>(roles);
+        }
+
+        public async Task<Result<RoleDto?>> DeleteRoleByIdAsync(string roleId)
+        {
+            // Validation
+            if (string.IsNullOrWhiteSpace(roleId)) 
+                return Result<RoleDto?>.Fail("Role ID is required");
+
+            var role = await _roleRepository.GetRoleByIdAsync(roleId);
+            if(role == null)
+                return Result<RoleDto?>.Fail("Role not found");
+            
+            var result = await _roleRepository.DeleteRoleByIdAsync(role);
+            if (result == null)
+                return Result<RoleDto?>.Fail("Failed to deleted role.");
+
+            return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
         }
     }
 }

@@ -17,6 +17,7 @@ namespace CleanArchitecture.Application.Mappings
             
             // IdentityRole --> RoleDto (Entity -> DTO)
             CreateMap<IdentityRole, RoleDto>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id ?? string.Empty))
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name ?? string.Empty))
                 .ForMember(dest => dest.NormalizedName, opt => opt.MapFrom(src => src.NormalizedName ?? string.Empty));
 

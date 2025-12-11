@@ -2,6 +2,7 @@ using CleanArchitecture.Application.Common;
 using CleanArchitecture.Application.DTOs;
 using CleanArchitecture.Application.DTOs.Roles;
 using CleanArchitecture.Application.Interfaces;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CleanArchitecture.Api.Controllers
@@ -26,16 +27,37 @@ namespace CleanArchitecture.Api.Controllers
         
         }
 
-        [HttpGet("{name}")]
-        public async Task<IActionResult> GetRoleById(string name)
+        // [HttpGet("{roleName}")]
+        // public async Task<IActionResult> GetRoleByName(string roleName)
+        // {
+        //     var result = await _roleService.GetRoleByNameAsync(roleName);
+            
+        //     if (!result.Success) 
+        //         return NotFound(ApiResponse<string>.FailureResponse(
+        //             message: result.Error!
+        //         ));
+
+        //     return Ok(ApiResponse<RoleDto>.SuccessResponse(
+        //         data: result.Data!,
+        //         message: "Role retrieved successfully"
+        //     ));
+        // }
+
+        [HttpGet("{roleIdOrName}")]
+        public async Task<IActionResult> GetRoleByIdOrName(string roleIdOrName)
         {
-            var result = await _roleService.GetRoleByNameAsync(name);
+            var result = await _roleService.GetRoleByIdAsync(roleIdOrName);
             
             if (!result.Success)
-            return NotFound(ApiResponse<string>.FailureResponse(
-                message: result.Error!
-            ));
-
+            {
+                result = await _roleService.GetRoleByNameAsync(roleIdOrName);
+            }
+            if (!result.Success)
+            {
+                return NotFound(ApiResponse<string>.FailureResponse(
+                    message: result.Error!
+                ));
+            }
             return Ok(ApiResponse<RoleDto>.SuccessResponse(
                 data: result.Data!,
                 message: "Role retrieved successfully"
@@ -62,14 +84,26 @@ namespace CleanArchitecture.Api.Controllers
                 ));
             }
             
-            return CreatedAtAction(
-                nameof(GetRoleById),
-                new { name = dto.Name },
-                ApiResponse<string>.SuccessResponse(
-                    data: dto.Name,
-                    message: "Role created successfully"
-                )
-            );
+            return Ok(ApiResponse<RoleDto>.SuccessResponse(
+                data: result.Data!,
+                message: "Role created successfully"
+            ));
+        }
+
+        [HttpDelete("{roleId}")]
+        public async Task<IActionResult> DeleteRole(string roleId)
+        {
+            var result = await _roleService.DeleteRoleByIdAsync(roleId);
+
+            if (!result.Success)
+            return NotFound(ApiResponse<string>.FailureResponse(
+                message: result.Error!
+            ));
+            
+            return Ok(ApiResponse<RoleDto>.SuccessResponse(
+                data: result.Data!,
+                message: "Role Deleted successfully"!
+            ));
         }
     }
 }

@@ -34,5 +34,15 @@ namespace CleanArchitecture.Infrastructure.Repositories
             var normalized = name.ToUpper();
             return await _roleManager.Roles.Where(r => r.NormalizedName == normalized).FirstOrDefaultAsync();
         }
+
+        public async Task<IdentityRole?> GetRoleByIdAsync(string roleId)
+        {
+            return await _roleManager.Roles.Where(r => r.Id == roleId).FirstOrDefaultAsync();
+        }
+        
+        public async Task<IdentityResult> DeleteRoleByIdAsync(IdentityRole role)
+        {
+            return await _roleManager.DeleteAsync(role);
+        }
     }
 }
