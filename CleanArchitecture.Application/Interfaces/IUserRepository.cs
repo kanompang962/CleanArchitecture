@@ -1,10 +1,15 @@
 
+using CleanArchitecture.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace CleanArchitecture.Application.Interfaces
 {
     public interface IUserRepository
     {
-        // Task<IdentityResult> RegisterUserAsync(UserRegisterDto registerDto);
+        Task<IList<ApplicationUser>> GetUsersAsync();
+        Task<ApplicationUser?> GetUserByNameAsync(string userName);
+        Task<ApplicationUser?> GetUserByEmailAsync(string userEmail);
+        Task<IdentityResult> CreateUserAsync(ApplicationUser user, string password);
+
     }
 }

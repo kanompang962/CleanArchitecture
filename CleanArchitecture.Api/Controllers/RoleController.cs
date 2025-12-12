@@ -78,11 +78,7 @@ namespace CleanArchitecture.Api.Controllers
             var result = await _roleService.CreateRoleAsync(dto);
             
             if (!result.Success)
-            {
-                return BadRequest(ApiResponse<string>.FailureResponse(
-                    message: result.Error!
-                ));
-            }
+                return BadRequest(ApiResponse<string>.FailureResponse(message: result.Error!));
             
             return Ok(ApiResponse<RoleDto>.SuccessResponse(
                 data: result.Data!,

@@ -24,6 +24,13 @@ namespace CleanArchitecture.Api.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ApiResponse<string>.FailureResponse(
+                    message: "Validation failed",
+                    errors: ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()
+                ));
+            }
             var result = await _auth.RegisterAsync(dto);
 
             if (!result.Success)
