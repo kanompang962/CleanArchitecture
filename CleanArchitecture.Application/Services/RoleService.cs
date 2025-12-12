@@ -36,11 +36,6 @@ namespace CleanArchitecture.Application.Services
             return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
         }
 
-        // public Task<Result<RoleDto?>> DeleteRoleByIdAsync(string roleId)
-        // {
-        //     throw new NotImplementedException();
-        // }
-
         public async Task<Result<RoleDto?>> GetRoleByIdAsync(string roleId)
         {
             if (string.IsNullOrWhiteSpace(roleId)) 

@@ -4,7 +4,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using CleanArchitecture.Application.DTOs;
+using CleanArchitecture.Application.DTOs.Auth;
 using CleanArchitecture.Application.DTOs.Roles;
+using CleanArchitecture.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace CleanArchitecture.Application.Mappings
@@ -24,6 +26,13 @@ namespace CleanArchitecture.Application.Mappings
             // RoleCreateDto --> IdentityRole (DTO -> Entity)
             CreateMap<RoleCreateDto, IdentityRole>()
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name));
-            }
+
+            // Register
+            CreateMap<RegisterDto, ApplicationUser>();
+
+            // IdentityRole --> ApplicationUser (Entity -> DTO)
+            CreateMap<ApplicationUser, UserDto>();
+        }
+            
     }
 }

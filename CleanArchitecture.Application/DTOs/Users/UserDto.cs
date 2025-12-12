@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace CleanArchitecture.Application.DTOs
 {
-    public class UserDto : IdentityUser
+    public class UserDto
     {
         public required string FirstName { get; set; }           // ชื่อเต็ม
         public required string LastName { get; set; }           // ชื่อเต็ม
