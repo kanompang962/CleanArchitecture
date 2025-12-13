@@ -4,6 +4,7 @@ using AutoMapper.QueryableExtensions;
 using CleanArchitecture.Application.DTOs;
 using CleanArchitecture.Application.DTOs.Roles;
 using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,10 +13,12 @@ namespace CleanArchitecture.Infrastructure.Repositories
     public class RoleRepository : IRoleRepository
     {
         private readonly RoleManager<IdentityRole> _roleManager;
+       private readonly UserManager<ApplicationUser> _userManager;
 
-        public RoleRepository(RoleManager<IdentityRole> roleManager)
+        public RoleRepository(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
         {
             _roleManager = roleManager;
+            _userManager = userManager;
         }
 
         public async Task<IList<IdentityRole>> GetRolesAsync()
@@ -43,6 +46,11 @@ namespace CleanArchitecture.Infrastructure.Repositories
         public async Task<IdentityResult> DeleteRoleByIdAsync(IdentityRole role)
         {
             return await _roleManager.DeleteAsync(role);
+        }
+
+        public async Task<IList<string>> GetRoleByUserAsync(ApplicationUser user)
+        {
+            return await _userManager.GetRolesAsync(user);
         }
     }
 }

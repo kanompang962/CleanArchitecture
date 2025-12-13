@@ -7,6 +7,7 @@ using CleanArchitecture.Application.Common;
 using CleanArchitecture.Application.DTOs;
 using CleanArchitecture.Application.DTOs.Roles;
 using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace CleanArchitecture.Application.Services
@@ -82,6 +83,17 @@ namespace CleanArchitecture.Application.Services
                 return Result<RoleDto?>.Fail("Failed to deleted role.");
 
             return Result<RoleDto?>.Ok(_mapper.Map<RoleDto>(role));
+        }
+
+        public async Task<Result<IList<string>>> GetRoleByUserAsync(UserDto user)
+        {
+            var userApp = _mapper.Map<ApplicationUser>(user);
+            var roles = await _roleRepository.GetRoleByUserAsync(userApp);
+
+            if (roles == null)
+                return Result<IList<string>>.Fail("Role not found");
+
+            return Result<IList<string>>.Ok(roles);
         }
     }
 }

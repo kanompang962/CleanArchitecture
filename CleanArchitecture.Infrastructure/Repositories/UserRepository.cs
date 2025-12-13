@@ -17,6 +17,11 @@ namespace CleanArchitecture.Infrastructure.Repositories
             _userManager = userManager;
         }
 
+        public async Task<bool> CheckPasswordAsync(ApplicationUser user, string password)
+        {
+            return await _userManager.CheckPasswordAsync(user, password);
+        }
+
         public async Task<IdentityResult> CreateUserAsync(ApplicationUser user, string password)
         {
             return await _userManager.CreateAsync(user, password);
@@ -25,6 +30,11 @@ namespace CleanArchitecture.Infrastructure.Repositories
         public async Task<ApplicationUser?> GetUserByEmailAsync(string userEmail)
         {
             return await _userManager.FindByEmailAsync(userEmail);
+        }
+
+        public async Task<ApplicationUser?> GetUserByIdAsync(string userId)
+        {
+            return await _userManager.FindByIdAsync(userId);
         }
 
         public async Task<ApplicationUser?> GetUserByNameAsync(string userName)

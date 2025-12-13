@@ -15,5 +15,6 @@ namespace CleanArchitecture.Domain.Entities
         public string? Address { get; set; }            // ที่อยู่
         public string? Gender { get; set; }         // Male / Female / Other
         public bool IsActive { get; set; } = true; // สถานะใช้งาน
+        public List<RefreshToken> RefreshTokens { get; set; } = new();
     }
 }
