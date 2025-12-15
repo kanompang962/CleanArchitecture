@@ -1,6 +1,7 @@
 
 
 using System.Text;
+using CleanArchitecture.Api.Middleware;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Application.Mappings;
 using CleanArchitecture.Application.Services;
@@ -141,9 +142,13 @@ app.UseHttpsRedirection();
 
 app.UseCors("AllowAll"); // ✅ เพิ่มบรรทัดนี้ถ้าต้องการใช้ CORS
 
+app.UseRouting();
+
 app.UseAuthentication(); // ✅ เพิ่มบรรทัดนี้ถ้าต้องการใช้ Tokens
 
 app.UseAuthorization();
+
+app.UseMiddleware<CsrfMiddleware>();
 
 app.MapControllers();
 

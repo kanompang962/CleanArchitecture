@@ -1,13 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
+
+using CleanArchitecture.Api.Attributes;
+using CleanArchitecture.Api.Common.Security;
 using CleanArchitecture.Application.Common;
 using CleanArchitecture.Application.DTOs.Auth;
 using CleanArchitecture.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 
 namespace CleanArchitecture.Api.Controllers
 {
@@ -37,27 +34,20 @@ namespace CleanArchitecture.Api.Controllers
             if (!result.Success)
                 return Unauthorized(ApiResponse<string>.FailureResponse(message: result.Error!));
 
-            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken!, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = false,
-                SameSite = SameSiteMode.Strict,
-                Path = "/",
-                Expires = DateTimeOffset.UtcNow.AddDays(7)
-            });
+            AuthCookieHelper.SetAuthCookies(HttpContext, result.Data!.RefreshToken);
             // ❗ อย่าส่ง refresh token กลับไปใน body
-            result.Data.RefreshToken = "";
+            result.Data!.RefreshToken = "";
 
             return Ok(ApiResponse<AuthResultDto>.SuccessResponse(result.Data!, "Login Successfully"));
         }
 
         [HttpPost("refresh")]
+        // [ValidateCsrf]
         public async Task<IActionResult> Refresh()
         {
-            // อ่าน refreshToken จาก Cookie
             var refreshToken = Request.Cookies["refreshToken"];
             if (refreshToken == null)
-                return NotFound(ApiResponse<string>.FailureResponse(
+                return Unauthorized(ApiResponse<string>.FailureResponse(
                     message: "Refresh token is missing"
                 ));
            
@@ -65,17 +55,10 @@ namespace CleanArchitecture.Api.Controllers
             if (!result.Success)
                 return Unauthorized(ApiResponse<string>.FailureResponse(message: result.Error!));
 
-            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken!, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = false,
-                SameSite = SameSiteMode.Strict,
-                Path = "/",
-                Expires = DateTimeOffset.UtcNow.AddDays(7)
-            });
+            AuthCookieHelper.SetAuthCookies(HttpContext, result.Data!.RefreshToken);
             // ❗ อย่าส่ง refresh token กลับไปใน body
-            result.Data.RefreshToken = "";
-            
+            result.Data!.RefreshToken = "";
+
             return Ok(ApiResponse<AuthResultDto>.SuccessResponse(
                 data: result.Data!,
                 "Refresh Token successfully"
@@ -83,6 +66,7 @@ namespace CleanArchitecture.Api.Controllers
         }
 
         [HttpPost("logout")]
+        [ValidateCsrf]
         public async Task<IActionResult> Logout()
         {
             var refreshToken = Request.Cookies["refreshToken"];
@@ -91,7 +75,7 @@ namespace CleanArchitecture.Api.Controllers
 
             await _authService.LogoutAsync(refreshToken);
 
-            Response.Cookies.Delete("refreshToken");
+            AuthCookieHelper.ClearAuthCookies(HttpContext);
 
             return Ok(ApiResponse<string>.SuccessResponse("Logged out successfully"));
         }
